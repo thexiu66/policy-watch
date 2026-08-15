@@ -119,14 +119,19 @@ test("strong alert UI ignores legacy history, dedupes SSE, and acknowledges safe
       };
     },
   })) {
-    originalGlobals.set(key, globalThis[key]);
-    globalThis[key] = value;
+    originalGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
+    Object.defineProperty(globalThis, key, {
+      configurable: true,
+      enumerable: true,
+      writable: true,
+      value,
+    });
   }
   t.after(() => {
     dom.window.close();
-    for (const [key, value] of originalGlobals) {
-      if (value === undefined) delete globalThis[key];
-      else globalThis[key] = value;
+    for (const [key, descriptor] of originalGlobals) {
+      if (!descriptor) delete globalThis[key];
+      else Object.defineProperty(globalThis, key, descriptor);
     }
   });
 

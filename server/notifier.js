@@ -141,7 +141,6 @@ export class DesktopNotifier {
         }
         finish(false);
       }, this.timeoutMs);
-      timer.unref?.();
     });
   }
 
