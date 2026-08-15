@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <title>Policy Watch · 多邮箱关键词监控</title>
+    <meta
+      name="description"
+      content="只读监控 Gmail、QQ 与网易邮箱中的关键词，并在首次命中时提醒。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css?v=10" />
+  </head>
+  <body class="theme-coral">
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <header class="nav-edge nav-command" aria-label="主导航">
+      <a class="wordmark" href="/" aria-label="Policy Watch 首页">
+        <span>Policy Watch</span>
+        <small>LOCAL MAIL SIGNAL</small>
+      </a>
+      <button
+        class="command-trigger"
+        id="commandTrigger"
+        type="button"
+        aria-haspopup="dialog"
+        aria-label="打开快速操作（Ctrl K）"
+      >
+        <span>搜索操作</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <span class="status-chip" id="navStatus" data-tone="idle">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="navStatusText">正在读取状态</span>
+      </span>
+    </header>
+
+    <aside class="config-banner" id="configBanner" hidden>
+      <p><strong>还差 OAuth 配置。</strong>填写本地 <code>.env</code> 后即可连接 Gmail。</p>
+      <a href="#setup">查看配置步骤</a>
+    </aside>
+
+    <aside
+      class="urgent-alert"
+      id="urgentAlert"
+      aria-labelledby="urgentAlertTitle"
+      aria-describedby="urgentAlertMeta urgentAlertSubject"
+      hidden
+    >
+      <p
+        class="sr-only"
+        id="urgentAlertAnnouncement"
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+      ></p>
+      <span class="urgent-alert-signal" aria-hidden="true">!</span>
+      <div class="urgent-alert-content">
+        <p class="urgent-alert-kicker">强提醒 · 新命中</p>
+        <h2 id="urgentAlertTitle">发现 Usage Policy Violation</h2>
+        <p class="urgent-alert-meta" id="urgentAlertMeta">
+          <span id="urgentAlertProvider">Gmail</span>
+          <time id="urgentAlertTime"></time>
+          <span id="urgentAlertSender"></span>
+        </p>
+        <p class="urgent-alert-subject" id="urgentAlertSubject"></p>
+        <p class="urgent-alert-queue" id="urgentAlertQueue" hidden></p>
+      </div>
+      <div class="urgent-alert-actions">
+        <a
+          class="button button-primary"
+          id="urgentAlertOpen"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >打开邮箱</a>
+        <button class="button button-quiet" id="urgentAlertConfirm" type="button">我已确认</button>
+      </div>
+    </aside>
+
+    <main id="main-content" class="app-shell" aria-busy="true">
+      <section class="dashboard-intro load-step" aria-labelledby="pageTitle">
+        <div class="hero-copy">
+          <p class="account-line" id="accountLine">Gmail · QQ · 网易邮箱 · 等待连接</p>
+          <h1 id="pageTitle">监控状态，<span>一眼看完</span></h1>
+          <p class="hero-lede">
+            Gmail、QQ 与网易邮箱独立轮询。精确短语首次命中时，只记录必要元数据并发送本机提醒。
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a class="button button-primary" id="connectButton" href="/auth/google">连接 Gmail</a>
+          <button class="button button-quiet" id="checkButton" type="button">立即检查</button>
+        </div>
+        <p class="scope-note">全程只读 · 跨重启去重 · 凭据仅保存在本机</p>
+      </section>
+
+      <section class="bento-dashboard" aria-label="个人邮箱监控台">
+        <article class="runtime-panel bento-cell load-step" aria-labelledby="runtimeTitle">
+          <div class="panel-heading">
+            <div>
+              <h2 id="runtimeTitle">运行状态</h2>
+              <p id="runtimeSummary">等待连接邮箱。</p>
+            </div>
+            <button class="switch-button" id="monitorToggle" type="button" role="switch" aria-checked="true">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span id="monitorToggleText">监控开启</span>
+            </button>
+          </div>
+          <dl class="runtime-spec">
+            <div>
+              <dt>上次成功</dt>
+              <dd id="lastSuccess">尚未检查</dd>
+            </div>
+            <div>
+              <dt>下次检查</dt>
+              <dd id="nextCheck">连接后安排</dd>
+            </div>
+            <div>
+              <dt>已连接邮箱</dt>
+              <dd id="connectedAccount">未连接</dd>
+            </div>
+            <div>
+              <dt>提醒方式</dt>
+              <dd id="notificationState">网页记录 + Windows 通知</dd>
+            </div>
+            <div>
+              <dt>强提醒</dt>
+              <dd id="strongAlertState">已开启 · 点击测试声音</dd>
+            </div>
+          </dl>
+          <div class="runtime-actions">
+            <button class="button button-dark" id="notificationButton" type="button">启用浏览器提醒</button>
+            <button class="button button-quiet" id="testStrongAlertButton" type="button">测试强提醒</button>
+          </div>
+        </article>
+
+        <section class="alerts-section bento-cell load-step" id="alerts" aria-labelledby="alertsTitle">
+          <div class="section-heading">
+            <div>
+              <h2 id="alertsTitle">最新命中</h2>
+              <p>新邮件排在最前，只显示来源、发件人、主题和接收时间。</p>
+            </div>
+            <span class="section-count" id="alertCount">0 条</span>
+          </div>
+          <div class="alert-list" id="alertList">
+            <div class="empty-state" id="alertsEmpty">
+              <p>目前没有命中邮件。</p>
+              <span>后台会继续检查；没有新记录是正常状态。</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="query-readout bento-cell load-step" aria-label="当前监控查询">
+          <div class="readout-head">
+            <span>匹配规则</span>
+            <span class="readout-state" id="readoutState">等待连接</span>
+          </div>
+          <code id="queryPreview">Gmail · in:anywhere newer_than:7d "Usage Policy Violation"<br />QQ / 网易 · INBOX / SUBJECT OR BODY / 7d</code>
+          <dl class="readout-metrics">
+            <div>
+              <dt>检查间隔</dt>
+              <dd id="intervalMetric">5 分钟</dd>
+            </div>
+            <div>
+              <dt>累计检查</dt>
+              <dd id="checkCountMetric">0</dd>
+            </div>
+            <div>
+              <dt>命中总数</dt>
+              <dd id="alertCountMetric">0</dd>
+            </div>
+          </dl>
+        </aside>
+
+        <section class="mailbox-panel bento-cell load-step" id="mailboxes" aria-labelledby="mailboxesTitle">
+          <div class="section-heading compact">
+            <div>
+              <h2 id="mailboxesTitle">邮箱接入</h2>
+              <p>Gmail、最多 5 个 QQ 邮箱和最多 5 个网易邮箱独立运行。</p>
+            </div>
+          </div>
+
+          <div class="mailbox-rows">
+            <article class="mailbox-row" aria-labelledby="gmailMailboxTitle">
+              <div class="mailbox-heading">
+                <span class="provider-mark" aria-hidden="true">G</span>
+                <div>
+                  <h3 id="gmailMailboxTitle">Gmail</h3>
+                  <p id="gmailProviderAccount">尚未连接 · OAuth 只读授权</p>
+                </div>
+              </div>
+              <div class="mailbox-actions">
+                <span class="provider-state" id="gmailProviderStatus" data-tone="idle">未连接</span>
+                <button class="text-action" id="disconnectButton" type="button" hidden>断开 Gmail</button>
+              </div>
+            </article>
+
+            <article class="mailbox-row mailbox-row-netease" aria-labelledby="qqMailboxTitle">
+              <div class="mailbox-heading">
+                <span class="provider-mark provider-mark-qq" aria-hidden="true">QQ</span>
+                <div>
+                  <h3 id="qqMailboxTitle">QQ 邮箱</h3>
+                  <p id="qqProviderAccount">尚未连接 · 最多添加 5 个账号</p>
+                </div>
+              </div>
+              <div class="netease-connect-shell">
+                <div class="netease-account-list" id="qqAccountList" aria-live="polite"></div>
+                <form class="netease-form" id="qqConnectForm" novalidate>
+                  <div class="provider-form-grid">
+                    <div class="field-group">
+                      <label for="qqEmailInput">QQ 邮箱地址</label>
+                      <input id="qqEmailInput" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="123456@qq.com" aria-describedby="qqEmailHelp" required />
+                      <p class="field-help" id="qqEmailHelp">请输入数字 QQ 邮箱地址。</p>
+                    </div>
+                    <div class="field-group">
+                      <label for="qqCodeInput">客户端授权码</label>
+                      <input id="qqCodeInput" name="authorizationCode" type="password" autocomplete="new-password" minlength="16" maxlength="16" pattern="[A-Za-z0-9]{16}" placeholder="16 位英文字母或数字" aria-describedby="qqCodeHelp" required />
+                      <p class="field-help" id="qqCodeHelp">不是 QQ 密码；授权码不会回显。</p>
+                    </div>
+                  </div>
+                  <button class="button button-primary" id="qqConnectButton" type="submit">添加 QQ 邮箱</button>
+                </form>
+                <p class="connection-feedback" id="qqFormStatus" aria-live="polite"></p>
+                <div class="connection-diagnosis" id="qqDiagnosis" hidden></div>
+                <details class="authorization-help">
+                  <summary>如何获取 QQ 邮箱授权码</summary>
+                  <ol><li>登录 QQ 邮箱，进入账号与安全设置。</li><li>开启 IMAP 服务并生成 16 位授权码。</li><li>在本页填写授权码，不要填写 QQ 密码。</li></ol>
+                  <a class="text-link" href="https://service.mail.qq.com/detail/124/62?expand=11" target="_blank" rel="noreferrer">查看 QQ 邮箱官方说明</a>
+                </details>
+              </div>
+            </article>
+
+            <article class="mailbox-row mailbox-row-netease" aria-labelledby="neteaseMailboxTitle">
+              <div class="mailbox-heading">
+                <span class="provider-mark provider-mark-netease" aria-hidden="true">163</span>
+                <div>
+                  <h3 id="neteaseMailboxTitle">网易邮箱</h3>
+                  <p id="neteaseProviderAccount">尚未连接 · 最多添加 5 个账号</p>
+                </div>
+              </div>
+
+              <div class="netease-connect-shell">
+                <div class="netease-account-list" id="neteaseAccountList" aria-live="polite"></div>
+
+                <form class="netease-form" id="neteaseConnectForm" novalidate>
+                  <div class="provider-form-grid">
+                    <div class="field-group">
+                      <label for="neteaseEmailInput">网易邮箱地址</label>
+                      <input
+                        id="neteaseEmailInput"
+                        name="email"
+                        type="email"
+                        inputmode="email"
+                        autocomplete="email"
+                        maxlength="254"
+                        placeholder="name@163.com / @126.com / @yeah.net"
+                        aria-describedby="neteaseEmailHelp"
+                        required
+                      />
+                      <p class="field-help" id="neteaseEmailHelp">支持 @163.com、@126.com 和 @yeah.net。</p>
+                    </div>
+                    <div class="field-group">
+                      <label for="neteaseCodeInput">客户端授权码</label>
+                      <input
+                        id="neteaseCodeInput"
+                        name="authorizationCode"
+                        type="password"
+                        autocomplete="new-password"
+                        minlength="16"
+                        maxlength="16"
+                        pattern="[A-Za-z0-9]{16}"
+                        placeholder="16 位英文字母或数字"
+                        aria-describedby="neteaseCodeHelp"
+                        required
+                      />
+                      <p class="field-help" id="neteaseCodeHelp">不是邮箱登录密码；授权码不会回显。</p>
+                    </div>
+                  </div>
+                  <button class="button button-primary" id="neteaseConnectButton" type="submit">添加网易邮箱</button>
+                </form>
+
+                <p class="connection-feedback" id="neteaseFormStatus" aria-live="polite"></p>
+                <div class="connection-diagnosis" id="neteaseDiagnosis" hidden></div>
+                <details class="authorization-help">
+                  <summary>如何获取客户端授权码</summary>
+                  <ol>
+                    <li>登录网易网页邮箱，打开“设置 → POP3/SMTP/IMAP”。</li>
+                    <li>开启 IMAP 服务，通过短信验证生成 16 位客户端授权码。</li>
+                    <li>只在本页输入授权码，不要在聊天中发送。</li>
+                  </ol>
+                  <a
+                    class="text-link"
+                    href="https://help.mail.163.com/faqDetail.do?code=d7a5dc8471cd0c0e8b4b8f4f8e49998b374173cfe9171305fa1ce630d7f67ac2a5feb28b66796d3b"
+                    target="_blank"
+                    rel="noreferrer"
+                  >查看网易官方说明</a>
+                </details>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <form class="settings-panel bento-cell load-step" id="settingsForm" novalidate aria-labelledby="settingsTitle">
+          <div class="panel-heading">
+            <div>
+              <h2 id="settingsTitle">监控设置</h2>
+              <p>同时应用到 Gmail、QQ 与网易邮箱；修改设置不会清空历史去重记录。</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="keywordInput">精确短语</label>
+            <input
+              id="keywordInput"
+              name="keyword"
+              type="text"
+              minlength="3"
+              maxlength="200"
+              value="Usage Policy Violation"
+              aria-describedby="keywordHelp"
+              required
+            />
+            <p class="field-help" id="keywordHelp">所有邮箱都会在主题和正文中搜索完整短语。</p>
+          </div>
+
+          <div class="field-pair">
+            <div class="field-group">
+              <label for="intervalInput">检查间隔</label>
+              <select id="intervalInput" name="intervalMinutes">
+                <option value="1">1 分钟</option>
+                <option value="5" selected>5 分钟</option>
+                <option value="10">10 分钟</option>
+                <option value="15">15 分钟</option>
+                <option value="30">30 分钟</option>
+                <option value="60">60 分钟</option>
+              </select>
+              <p class="field-help">最短 1 分钟。</p>
+            </div>
+            <div class="field-group">
+              <label for="lookbackInput">回看范围</label>
+              <select id="lookbackInput" name="lookbackDays">
+                <option value="1">1 天</option>
+                <option value="3">3 天</option>
+                <option value="7" selected>7 天</option>
+                <option value="14">14 天</option>
+                <option value="30">30 天</option>
+              </select>
+              <p class="field-help">避免短时离线造成漏检。</p>
+            </div>
+          </div>
+
+          <label class="check-row" for="desktopNotificationsInput">
+            <input id="desktopNotificationsInput" name="desktopNotifications" type="checkbox" checked />
+            <span>
+              <strong>Windows 系统通知</strong>
+              <small>网页关闭后，只要后台仍在运行，也会发送本机提醒。</small>
+            </span>
+          </label>
+
+          <label class="check-row strong-alert-setting" for="strongAlertsInput">
+            <input id="strongAlertsInput" name="strongNotifications" type="checkbox" checked />
+            <span>
+              <strong>强提醒模式</strong>
+              <small>新命中时播放警报音、固定显示提醒并标记页面标题，直到手动确认。</small>
+            </span>
+          </label>
+
+          <button class="button button-primary form-submit" id="saveButton" type="submit">保存设置</button>
+        </form>
+
+        <section class="lower-grid load-step">
+          <article class="activity-panel bento-cell" aria-labelledby="activityTitle">
+            <div class="section-heading compact">
+              <div>
+                <h2 id="activityTitle">运行记录</h2>
+                <p>最近 200 条本地事件。</p>
+              </div>
+            </div>
+            <ol class="activity-list" id="activityList">
+              <li class="activity-empty">尚无运行记录。</li>
+            </ol>
+          </article>
+
+          <article class="setup-panel bento-cell" id="setup" aria-labelledby="setupTitle">
+            <div class="section-heading compact">
+              <div>
+                <h2 id="setupTitle">首次配置</h2>
+                <p>Google 凭据只保存在这台电脑。</p>
+              </div>
+            </div>
+            <ol class="setup-steps">
+              <li><span>1</span><p>在 Google Cloud 创建项目并启用 Gmail API。</p></li>
+              <li><span>2</span><p>创建“桌面应用”OAuth 客户端，并把账号加入测试用户。</p></li>
+              <li><span>3</span><p>复制 <code>.env.example</code> 为 <code>.env</code>，填写 OAuth JSON 文件路径。</p></li>
+              <li><span>4</span><p>重启服务，再点击“连接 Gmail”。</p></li>
+            </ol>
+            <a
+              class="text-link"
+              href="https://developers.google.com/identity/protocols/oauth2"
+              target="_blank"
+              rel="noreferrer"
+            >查看 Google OAuth 官方说明</a>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <footer class="foot-line foot-stmt">
+      <p class="foot-stmt-line">多种邮箱，各自运行；同一封邮件，只提醒一次。</p>
+      <div class="foot-stmt-meta">
+        <span class="wordmark-foot">Policy Watch</span>
+        <span>本地运行 · 只读访问 · 凭据加密保存</span>
+      </div>
+    </footer>
+
+    <dialog class="command-dialog" id="commandDialog" aria-labelledby="commandTitle">
+      <form method="dialog" class="command-shell">
+        <div class="command-search">
+          <label for="commandInput" id="commandTitle">快速操作</label>
+          <input id="commandInput" type="search" autocomplete="off" placeholder="输入操作名称" />
+          <button class="dialog-close" value="close" aria-label="关闭快速操作">Esc</button>
+        </div>
+        <div class="command-list" id="commandList" role="listbox" aria-label="可用操作">
+          <button type="button" role="option" data-command="check">立即检查全部邮箱</button>
+          <button type="button" role="option" data-command="focus-keyword">修改监控短语</button>
+          <button type="button" role="option" data-command="toggle-monitor">开启或暂停监控</button>
+          <button type="button" role="option" data-command="notifications">启用浏览器提醒</button>
+          <button type="button" role="option" data-command="test-strong-alert">测试强提醒</button>
+          <button type="button" role="option" data-command="connect">连接 Gmail 账号</button>
+          <button type="button" role="option" data-command="connect-qq">连接 QQ 邮箱</button>
+          <button type="button" role="option" data-command="connect-netease">连接网易邮箱</button>
+        </div>
+        <p class="command-hint">↑ ↓ 选择 · Enter 执行 · Esc 关闭</p>
+      </form>
+    </dialog>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+    <p class="sr-only" id="liveRegion" aria-live="polite"></p>
+    <script type="module" src="/app.js?v=6"></script>
+  </body>
+</html>

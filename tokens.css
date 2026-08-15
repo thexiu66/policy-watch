@@ -1,0 +1,85 @@
+:root {
+  --color-paper: oklch(98.4% 0.008 55);
+  --color-paper-2: oklch(96.2% 0.012 55);
+  --color-paper-3: oklch(92.8% 0.015 55);
+  --color-rule: oklch(86.5% 0.014 52);
+  --color-rule-strong: oklch(67% 0.022 48);
+  --color-neutral: oklch(52% 0.018 45);
+  --color-muted: oklch(40% 0.022 42);
+  --color-ink-2: oklch(30% 0.026 38);
+  --color-ink: oklch(19% 0.032 34);
+  --color-accent: oklch(62% 0.18 28);
+  --color-accent-deep: oklch(44% 0.15 27);
+  --color-accent-soft: oklch(94% 0.04 33);
+  --color-accent-ink: oklch(18% 0.028 32);
+  --color-focus: oklch(54% 0.19 28);
+  --color-success: oklch(44% 0.13 150);
+  --color-success-soft: oklch(94% 0.035 150);
+  --color-warning: oklch(48% 0.12 76);
+  --color-warning-soft: oklch(95% 0.035 76);
+  --color-error: oklch(48% 0.17 25);
+  --color-error-soft: oklch(95% 0.035 25);
+  --color-graphite: oklch(20% 0.032 34);
+  --color-graphite-2: oklch(26% 0.036 34);
+  --color-ink-on-dark: oklch(96% 0.012 55);
+  --color-muted-on-dark: oklch(78% 0.02 52);
+  --color-rule-on-dark: oklch(38% 0.035 38);
+  --color-overlay: oklch(16% 0.03 34 / 0.58);
+  --color-transparent: transparent;
+
+  --font-display: "Geist", "Microsoft YaHei UI", sans-serif;
+  --font-body: "Geist", "Microsoft YaHei UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.25rem;
+  --text-lg: 1.5625rem;
+  --text-xl: 1.953rem;
+  --text-2xl: 2.441rem;
+  --text-3xl: 3.052rem;
+  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 1rem;
+  --radius-round: 999rem;
+  --rule-thin: 1px;
+  --rule-focus: 2px;
+  --control-height: 2.875rem;
+  --page-gutter: clamp(1rem, 4vw, 4rem);
+  --page-width: 92rem;
+  --measure: 65ch;
+  --measure-urgent: 54rem;
+
+  --shadow-whisper: 0 1px 2px oklch(20% 0.025 34 / 0.06);
+  --shadow-dialog: 0 1.5rem 4rem oklch(16% 0.03 34 / 0.18);
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 400;
+  --z-urgent: 450;
+  --z-toast: 500;
+  --z-tooltip: 600;
+}

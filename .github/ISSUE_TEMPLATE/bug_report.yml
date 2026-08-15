@@ -1,0 +1,47 @@
+name: Bug report
+description: Report a reproducible problem without sharing mailbox secrets.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Never include passwords, authorization codes, OAuth files, tokens, private mail, or the data directory."
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS and Node.js version
+      placeholder: Windows 11, Node.js 20.x
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Mail provider
+      options: [Gmail, QQ Mail, NetEase 163, NetEase 126, NetEase yeah.net, Multiple, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Sanitized reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Secret check
+      options:
+        - label: I removed all credentials, private mail content, addresses, and personal paths.
+          required: true
